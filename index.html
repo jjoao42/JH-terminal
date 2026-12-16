@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#050607">
+<title>JH TERMINAL</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Inter:wght@400;600;700&display=swap');
+:root{color-scheme:dark;--red:#ff3038;--green:#5cff91}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#24151a,#08090c 55%,#030405);color:#f5f6f8;font-family:Inter,system-ui,sans-serif;display:grid;place-items:center;padding:20px}
+main{width:min(850px,100%);border:1px solid #333943;border-radius:17px;background:#0b0d12;overflow:hidden;box-shadow:0 24px 90px #000b}
+header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;background:#11141b;border-bottom:1px solid #292e38}.brand{font:800 14px Orbitron;letter-spacing:3px}.led{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 13px var(--red);margin-right:10px}.chip{font-size:10px;letter-spacing:1px;color:#ff9da1;border:1px solid #71343a;border-radius:30px;padding:7px 10px}
+section{padding:clamp(23px,5vw,46px)}.eyebrow{font:500 11px Orbitron;letter-spacing:3px;color:var(--red)}h1{font:800 clamp(32px,7vw,55px)/1.12 Orbitron;margin:15px 0}.desc{color:#aeb5c2;line-height:1.65;font-size:14px;max-width:580px}
+button{background:var(--red);border:0;border-radius:9px;padding:15px 22px;color:#fff;font-weight:800;letter-spacing:.5px;cursor:pointer;margin-top:20px}button:hover{filter:brightness(1.12)}button:disabled{opacity:.55;cursor:wait}
+#terminalView{display:none;padding:18px}.termbar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#151922;border:1px solid #303744;border-bottom:0;padding:12px 14px;border-radius:10px 10px 0 0;color:#aab3c2;font-size:11px}.screen{height:min(62vh,510px);min-height:330px;overflow:auto;background:#020403;border:1px solid #303744;border-radius:0 0 10px 10px;padding:16px;color:var(--green);font:12px/1.75 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}.codeLine{display:block}.codeLine:before{content:'root@jh-terminal:~$ ';color:#ff4a53}.alert{color:#ff515b;font-weight:bold;text-shadow:0 0 9px #ff303855}.status{color:#8c96a5;font-size:10px;letter-spacing:1px;margin-top:12px}
+footer{text-align:center;padding:0 18px 19px;color:#606978;font-size:10px;letter-spacing:1px}
+</style></head>
+<body><main>
+<header><div class="brand"><span class="led"></span>JH TERMINAL</div><div class="chip">TERMINAL VISUAL</div></header>
+<section id="welcome"><div class="eyebrow">JH MAKER // CONSOLE</div><h1>ACESSO AO<br>TERMINAL</h1><p class="desc">Entre no terminal para iniciar uma sequência visual de códigos, alertas e voz sintetizada.</p><button id="enter">ENTRAR NO TERMINAL</button><div class="status">SIMULAÇÃO LOCAL • NENHUM SISTEMA EXTERNO É ACESSADO</div></section>
+<section id="terminalView"><div class="termbar"><span>jh_terminal.exe</span><span id="state">INICIALIZANDO...</span></div><div class="screen" id="screen" aria-live="polite"></div><div class="status">SEQUÊNCIA VISUAL • ÁUDIO DO NAVEGADOR</div></section>
+<footer>JH MAKER • DEMONSTRAÇÃO FICTÍCIA • SEM INVASÃO REAL</footer>
+</main>
+<script>
+const enter=document.getElementById('enter'),welcome=document.getElementById('welcome'),view=document.getElementById('terminalView'),screen=document.getElementById('screen'),state=document.getElementById('state');
+const commands=[
+'boot_sequence --jh-terminal','loading kernel modules ........ [OK]','initializing virtual console .... [OK]','checking local interface ....... [OK]','mounting /demo/system ........... [OK]','starting visual_process.exe .... [OK]','0x4A 0x48 0x20 0x54 0x45 0x52 0x4D 0x49 0x4E 0x41 0x4C','01001010 01001000 00100000 01001100 01001001 01001110 01000101','scanning demo display .......... [OK]','decrypting fictional sequence .. [OK]','access simulation .............. [COMPLETE]','ALERTA: ATIVIDADE SIMULADA DETECTADA'];
+let timers=[];
+function beep(){try{const C=window.AudioContext||window.webkitAudioContext,c=new C();[740,520,740,920].forEach((hz,i)=>{let o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=hz;g.gain.setValueAtTime(.0001,c.currentTime+i*.17);g.gain.exponentialRampToValueAtTime(.075,c.currentTime+i*.17+.02);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+i*.17+.12);o.connect(g);g.connect(c.destination);o.start(c.currentTime+i*.17);o.stop(c.currentTime+i*.17+.13)});setTimeout(()=>c.close(),1200)}catch(e){}}
+function speakThree(){if(!('speechSynthesis'in window)){state.textContent='SEQUÊNCIA CONCLUÍDA';return}
+const say=(n)=>{if(n>3){state.textContent='SEQUÊNCIA CONCLUÍDA';return}
+const u=new SpeechSynthesisUtterance('Você foi hackeado.');u.lang='pt-BR';u.rate=.86;u.pitch=.72;u.volume=1;
+u.onend=()=>timers.push(setTimeout(()=>say(n+1),650));u.onerror=()=>{if(n<3)timers.push(setTimeout(()=>say(n+1),700));else state.textContent='SEQUÊNCIA CONCLUÍDA'};
+const v=speechSynthesis.getVoices();u.voice=v.find(x=>x.lang.toLowerCase()==='pt-br')||v.find(x=>x.lang.toLowerCase().startsWith('pt'))||null;speechSynthesis.speak(u)}
+say(1)}
+function start(){enter.disabled=true;welcome.style.display='none';view.style.display='block';state.textContent='EXECUTANDO CÓDIGOS';screen.textContent='';commands.forEach((cmd,i)=>timers.push(setTimeout(()=>{let d=document.createElement('span');d.className='codeLine'+(i===commands.length-1?' alert':'');d.textContent=cmd;screen.appendChild(d);screen.scrollTop=screen.scrollHeight;if(i===commands.length-1){beep();timers.push(setTimeout(speakThree,500));}},i*420)))}
+enter.addEventListener('click',start);
+</script></body></html>
